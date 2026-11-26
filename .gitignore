@@ -1,0 +1,13 @@
+/.venv/
+/.env
+/saved_bertturk_phishing_model/
+/.venv-onnx/
+.ruff_cache/
+__pycache__/
+.ipynb_checkpoints/
+/logs/
+/ngrok.exe
+/results/checkpoint-*/
+/data/
+/heaf_rebuild_01/data_v3/
+/test_results/misclassified_*.csv

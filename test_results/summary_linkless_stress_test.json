@@ -1,0 +1,68 @@
+[
+    {
+        "method_key": "layer1_gate",
+        "method_name": "1. Katman Hızlı Kapı",
+        "accuracy": 50.0,
+        "precision": 50.0,
+        "recall": 0.67,
+        "f1_score": 1.32,
+        "specificity": 99.33,
+        "FP": 1,
+        "FN": 149
+    },
+    {
+        "method_key": "raw_bert",
+        "method_name": "2.1 BERTurk Modeli (Tek)",
+        "accuracy": 51.67,
+        "precision": 50.92,
+        "recall": 92.67,
+        "f1_score": 65.72,
+        "specificity": 10.67,
+        "FP": 134,
+        "FN": 11
+    },
+    {
+        "method_key": "rule_xai",
+        "method_name": "2.2 XAI Manipülasyon Analizörü",
+        "accuracy": 53.33,
+        "precision": 63.16,
+        "recall": 16.0,
+        "f1_score": 25.53,
+        "specificity": 90.67,
+        "FP": 14,
+        "FN": 126
+    },
+    {
+        "method_key": "attention_gate",
+        "method_name": "2.3.1 Attention-Gated Füzyon",
+        "accuracy": 51.67,
+        "precision": 52.48,
+        "recall": 35.33,
+        "f1_score": 42.23,
+        "specificity": 68.0,
+        "FP": 48,
+        "FN": 97
+    },
+    {
+        "method_key": "dempster_shafer",
+        "method_name": "2.3.2 Dempster-Shafer (DST)",
+        "accuracy": 49.67,
+        "precision": 47.62,
+        "recall": 6.67,
+        "f1_score": 11.7,
+        "specificity": 92.67,
+        "FP": 11,
+        "FN": 140
+    },
+    {
+        "method_key": "fuzzy_logic",
+        "method_name": "2.3.3 Mamdani Bulanık Mantık",
+        "accuracy": 49.67,
+        "precision": 49.83,
+        "recall": 98.67,
+        "f1_score": 66.22,
+        "specificity": 0.67,
+        "FP": 149,
+        "FN": 2
+    }
+]

@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\caption{HEAF Shield Modelleri ve Karar Füzyon Yöntemleri Başarım Karşılaştırması (stress_test_social_engineering)}
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Yöntem / Model} & \textbf{Doğruluk} & \textbf{Hassasiyet} & \textbf{Duyarlılık} & \textbf{F1-Skor} & \textbf{FP} & \textbf{FN} \\
+\hline
+1. Katman Hızlı Kapı & 58.71\% & 100.0\% & 39.05\% & 56.16\% & 0 & 64 \\
+2.1 BERTurk Modeli (Tek) & 48.39\% & 79.07\% & 32.38\% & 45.95\% & 9 & 71 \\
+2.2 XAI Manipülasyon Analizörü & 65.16\% & 94.74\% & 51.43\% & 66.67\% & 3 & 51 \\
+2.3.1 Attention-Gated Füzyon & 70.97\% & 94.12\% & 60.95\% & 73.99\% & 4 & 41 \\
+2.3.2 Dempster-Shafer (DST) & 61.94\% & 94.23\% & 46.67\% & 62.42\% & 3 & 56 \\
+2.3.3 Mamdani Bulanık Mantık & 69.68\% & 82.22\% & 70.48\% & 75.9\% & 16 & 31 \\
+\hline
+\end{tabular}
+\end{table*}

@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\caption{HEAF Shield Modelleri ve Karar Füzyon Yöntemleri Başarım Karşılaştırması (linkless_stress_test)}
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Yöntem / Model} & \textbf{Doğruluk} & \textbf{Hassasiyet} & \textbf{Duyarlılık} & \textbf{F1-Skor} & \textbf{FP} & \textbf{FN} \\
+\hline
+1. Katman Hızlı Kapı & 50.0\% & 50.0\% & 0.67\% & 1.32\% & 1 & 149 \\
+2.1 BERTurk Modeli (Tek) & 51.67\% & 50.92\% & 92.67\% & 65.72\% & 134 & 11 \\
+2.2 XAI Manipülasyon Analizörü & 53.33\% & 63.16\% & 16.0\% & 25.53\% & 14 & 126 \\
+2.3.1 Attention-Gated Füzyon & 51.67\% & 52.48\% & 35.33\% & 42.23\% & 48 & 97 \\
+2.3.2 Dempster-Shafer (DST) & 49.67\% & 47.62\% & 6.67\% & 11.7\% & 11 & 140 \\
+2.3.3 Mamdani Bulanık Mantık & 49.67\% & 49.83\% & 98.67\% & 66.22\% & 149 & 2 \\
+\hline
+\end{tabular}
+\end{table*}
