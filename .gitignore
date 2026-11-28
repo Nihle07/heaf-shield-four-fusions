@@ -11,3 +11,7 @@ __pycache__/
 /data/
 /heaf_rebuild_01/data_v3/
 /test_results/misclassified_*.csv
+/heaf_colab_pilot_v1/
+/heaf_colab_pilot_v1.zip
+/saved_bertturk_phishing_model_colab/
+~$*.docx

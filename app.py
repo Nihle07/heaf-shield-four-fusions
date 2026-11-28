@@ -2,11 +2,13 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 import torch
-from transformers import BertTokenizer, BertForSequenceClassification
+from transformers import BertTokenizer, BertForSequenceClassification, BertTokenizerFast
 import re
 import json
 import os
 import math
+from pathlib import Path
+from urllib.parse import urlsplit
 from fastapi import Request
 
 app = FastAPI(
@@ -20,7 +22,8 @@ async def add_ngrok_header(request: Request, call_next):
     response.headers["ngrok-skip-browser-warning"] = "true"
     return response
 
-RULES_FILE = "rules.json"
+BASE_DIR = Path(__file__).resolve().parent
+RULES_FILE = BASE_DIR / "rules.json"
 
 def load_rules():
     if os.path.exists(RULES_FILE):
@@ -30,27 +33,27 @@ def load_rules():
 
 RULES = load_rules()
 
-LOCAL_MODEL_PATH = "./saved_bertturk_phishing_model"
+LOCAL_MODEL_PATH = BASE_DIR / "saved_bertturk_phishing_model_colab" / "saved_bertturk_phishing_model"
 HF_MODEL_PATH = "nilittle/saved_bertturk_phishing_model"
 
-if os.path.exists(LOCAL_MODEL_PATH) and os.path.exists(os.path.join(LOCAL_MODEL_PATH, "config.json")):
-    MODEL_PATH = LOCAL_MODEL_PATH
-    print(f"Yerel model yukleniyor: {LOCAL_MODEL_PATH}")
-else:
-    MODEL_PATH = HF_MODEL_PATH
-    print(f"HuggingFace modeli yukleniyor: {HF_MODEL_PATH}")
+# Colab egitimi: 0 = guvenli, 1 = phishing.
+PHISHING_LABEL_INDEX = 1
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-tokenizer = BertTokenizer.from_pretrained(MODEL_PATH)
-model = BertForSequenceClassification.from_pretrained(MODEL_PATH)
-model.to(device)  # type: ignore
-model.eval()
-print(f"Model basariyla yuklendi! (Cihaz: {device})")
+# Paired training evaluation imports only the shared, pure decision rules.
+if os.environ.get("HEAF_EVALUATION_RULES_ONLY") != "1":
+    if (LOCAL_MODEL_PATH / "config.json").is_file():
+        MODEL_PATH = str(LOCAL_MODEL_PATH)
+        print(f"Yerel model yukleniyor: {LOCAL_MODEL_PATH}")
+    else:
+        MODEL_PATH = HF_MODEL_PATH
+        print(f"HuggingFace modeli yukleniyor: {HF_MODEL_PATH}")
 
-# ================================================================
-# Aktif fuzyon stratejisi (degistirilebilir)
-# ================================================================
-ACTIVE_FUSION = "attention_gate"  # "attention_gate" | "dempster_shafer" | "fuzzy_logic" | "bayesian"
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    tokenizer = BertTokenizerFast.from_pretrained(MODEL_PATH)
+    model = BertForSequenceClassification.from_pretrained(MODEL_PATH)
+    model.to(device)  # type: ignore
+    model.eval()
+    print(f"Model basariyla yuklendi! (Cihaz: {device})")
 
 # ================================================================
 # Pydantic Modeller
@@ -63,9 +66,6 @@ class FeedbackRequest(BaseModel):
     predicted_decision: str
     user_feedback: str
 
-class FusionSelectRequest(BaseModel):
-    method: str  # "attention_gate" | "dempster_shafer" | "fuzzy_logic" | "bayesian"
-
 # ================================================================
 # Metin Normalizasyonu
 # ================================================================
@@ -73,6 +73,51 @@ def normalize_tr(text: str) -> str:
     """Turkce karakterleri ASCII karsiliklarina cevirip kucuk harfe donusturur."""
     tr_map = str.maketrans("çğıöşüÇĞİÖŞÜİI", "cgiosucgiosuii")
     return text.translate(tr_map).lower()
+
+
+# Kodun veya sifrenin kullanicidan acikca istenmesi.
+CREDENTIAL_REQUEST = re.compile(
+    r"\b(?:kod(?:u|unuzu|unu)|sifre(?:yi|nizi|ni)|parola(?:yi|nizi|ni)|otp)\b"
+    r"(?P<target>(?:[ \t]+\w+){0,5})[ \t]+"
+    r"(?P<action>(?:paylas|gonder|ilet|ver|soyle|yolla|yaz|tusla|mesaj +at)"
+    r"(?:in|iniz|un|unuz|yin|yiniz)?|"
+    r"(?:paylas|gonder|ilet|ver|soyle|yolla|yaz|tusla)"
+    r"(?:manizi|menizi)[ \t]+(?:istiyoruz|rica[ \t]+ediyoruz))\b"
+)
+
+REPORTED_QUOTE = re.compile(
+    r'(?:["\u201c][^"\u201d\n]+["\u201d]|\u00ab[^\u00bb\n]+\u00bb)'
+    r'(?=\s*(?:[,;:]\s*)?(?:diye|diyen|dedi|dediler|demis|seklinde|ifadesi|yazan)\b)'
+)
+CREDENTIAL_RECIPIENT = re.compile(
+    r"\b(?:yanit\w*|cevap\w*|bana|bize|mesaja|numaraya|gorevliye|temsilciye|"
+    r"telefona|telefonda|sesli yanita|sohbete)\b"
+)
+MONEY_REQUEST = re.compile(
+    r"\b(?:gonder|aktar|yatir|ode|havale yap|eft yap)"
+    r"(?:in|iniz|un|unuz|yin|yiniz|ir misin(?:iz)?|meniz gerek\w*|maniz gerek\w*)?\b"
+)
+
+
+def is_public_url(url):
+    # RFC 6761: .invalid adlari DNS'te cozumlenmek icin tasarlanmamistir.
+    try:
+        hostname = urlsplit(url if "://" in url else "//" + url).hostname
+    except ValueError:
+        return False
+    if not hostname:
+        return False
+    hostname = hostname.lower().rstrip(".")
+    return hostname != "invalid" and not hostname.endswith(".invalid")
+
+
+def has_credential_request(text_norm):
+    for match in CREDENTIAL_REQUEST.finditer(text_norm):
+        # Yerel bir alana kod yazmak, kodu bir aliciya ifsa etmekten farklidir.
+        if not match["action"].startswith(("yaz", "tusla")) or CREDENTIAL_RECIPIENT.search(match["target"]):
+            return True
+    return False
+
 
 # ================================================================
 # KATMAN 1: Heuristik & Kural Tabanli Ilk Kapi Kontrolu
@@ -88,15 +133,16 @@ def check_layer1_fast_path(text: str, rules: dict = RULES) -> dict:
     """
     import time
     t0 = time.perf_counter()
-    text_norm = normalize_tr(text)
+    text_norm = REPORTED_QUOTE.sub(" ", normalize_tr(text))
     
     # URL ve Kisaltici Tespiti
     url_pattern = r'(?:https?://)?(?:www\.)?(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:/[^\s]*)?|https?://[^\s]+|bit\.ly/[^\s]+|t\.co/[^\s]+'
     urls = re.findall(url_pattern, text)
+    public_urls = [url for url in urls if is_public_url(url)]
     shortener_domains = [normalize_tr(sd) for sd in rules.get("shortener_domains", [])]
-    has_shortener = any(any(sd in u.lower() for sd in shortener_domains) for u in urls)
+    has_shortener = any(any(sd in u.lower() for sd in shortener_domains) for u in public_urls)
     threat_keywords = [normalize_tr(kw) for kw in rules.get("threat_keywords", [])]
-    threat_domain = any(any(kw in u.lower() for kw in threat_keywords) for u in urls) or has_shortener
+    threat_domain = any(any(kw in u.lower() for kw in threat_keywords) for u in public_urls) or has_shortener
     
     urgency_words = [normalize_tr(w) for w in rules.get("urgency_words", [])]
     has_urgency = any(w in text_norm for w in urgency_words)
@@ -110,6 +156,18 @@ def check_layer1_fast_path(text: str, rules: dict = RULES) -> dict:
     action_words = [normalize_tr(w) for w in rules.get("action_demands", [])]
     has_action = any(w in text_norm for w in action_words)
     
+    # IMZA C: Acik kod/sifre talebi, koruyucu metin bulunsa da gecerlidir.
+    if has_credential_request(text_norm):
+        t1 = time.perf_counter()
+        return {
+            "is_blocked": True,
+            "signature": "IMZA_C_SIFRE_INTIHALI",
+            "reason": "Dogrudan SMS Onay Kodu, Dogrulama Kodu veya Bankacilik Sifresi Talebi",
+            "decision": "DOLANDIRICILIK_HIZLI_KAPI",
+            "confidence": 0.98,
+            "latency_ms": round((t1 - t0) * 1000, 3)
+        }
+
     # 0. Masum Resmi Banka Islemi & Guvenlik Egitimi Korumasi (False Positive Shield)
     is_innocent_bank_alert = (
         ("asla" in text_norm and ("talep etmez" in text_norm or "sormaz" in text_norm)) or
@@ -163,23 +221,6 @@ def check_layer1_fast_path(text: str, rules: dict = RULES) -> dict:
             "is_blocked": True,
             "signature": "IMZA_B_LINKSIZ_OTORITE_GASP",
             "reason": "Yetkili Kurum Taklidi ile Zorla Para/IBAN Transfer Talebi",
-            "decision": "DOLANDIRICILIK_HIZLI_KAPI",
-            "confidence": 0.98,
-            "latency_ms": round((t1 - t0) * 1000, 3)
-        }
-        
-    # IMZA C: Dogrudan Sifre / Onay Kodu / Dogrulama Kodu Intihali
-    cred_theft_words = [
-        "sms kod", "onay kod", "dogrulama kod", "kurtarma kod", "tek kullanimlik sifre",
-        "sifrenizi soyle", "sifrenizi tusla", "kodunuzu paylas", "kodu paylas", "kodu ilet", 
-        "sifreyi ilet", "sesli yanita tusla", "arayan gorevli", "kurtarma kodunu"
-    ]
-    if any(cw in text_norm for cw in cred_theft_words):
-        t1 = time.perf_counter()
-        return {
-            "is_blocked": True,
-            "signature": "IMZA_C_SIFRE_INTIHALI",
-            "reason": "Dogrudan SMS Onay Kodu, Dogrulama Kodu veya Bankacilik Sifresi Talebi",
             "decision": "DOLANDIRICILIK_HIZLI_KAPI",
             "confidence": 0.98,
             "latency_ms": round((t1 - t0) * 1000, 3)
@@ -282,7 +323,7 @@ def extract_rule_based_features(text: str):
     - Eylem Talebi (Financial / Credential Action Demand)
     - Yapisal URL Riski (Structural URI Vector)
     """
-    text_norm = normalize_tr(text)
+    text_norm = REPORTED_QUOTE.sub(" ", normalize_tr(text))
     
     # 1. Masum baglam kontrolu
     innocent_phrases = [normalize_tr(p) for p in RULES.get("innocent_context_phrases", [])]
@@ -295,7 +336,8 @@ def extract_rule_based_features(text: str):
     
     # 3. Otorite Taklidi (F_authority)
     authority_words = [normalize_tr(w) for w in RULES.get("authority_words", [])]
-    authority_count = sum(1 for w in authority_words if w in text_norm)
+    # Genel kurum turu, tek basina yetki iddiasi degildir.
+    authority_count = sum(1 for w in authority_words if w != "banka" and w in text_norm)
     authority_score = min(1.0, authority_count / 1.0)
     
     # 4. Korku / Tehdit / Odul (F_fear)
@@ -305,20 +347,28 @@ def extract_rule_based_features(text: str):
     
     # 5. Eylem Talebi (F_action: IBAN, Sifre, Para Gonder vb.)
     action_words = [normalize_tr(w) for w in RULES.get("action_demands", [])]
-    action_count = sum(1 for w in action_words if w in text_norm)
+    credential_mentions = {"sifrenizi", "onay kodunu", "sms kodunu", "dogrulama kodunuzu", "arayan gorevli"}
+    action_count = sum(
+        1 for word in action_words
+        if word not in credential_mentions and word != "iban"
+        and word in text_norm
+    )
+    if has_credential_request(text_norm) or (re.search(r"\biban", text_norm) and MONEY_REQUEST.search(text_norm)):
+        action_count += 1
     action_norm = min(1.0, action_count / 1.0)
     
     # 6. URL Tespiti ve Riski (F_url)
     url_pattern = r'(?:https?://)?(?:www\.)?(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:/[^\s]*)?|https?://[^\s]+|bit\.ly/[^\s]+|t\.co/[^\s]+'
     urls = re.findall(url_pattern, text)
+    public_urls = [url for url in urls if is_public_url(url)]
     has_url = len(urls) > 0
     shortener_domains = [normalize_tr(sd) for sd in RULES.get("shortener_domains", [])]
-    has_shortener = any(any(sd in u.lower() for sd in shortener_domains) for u in urls)
+    has_shortener = any(any(sd in u.lower() for sd in shortener_domains) for u in public_urls)
     threat_keywords = [normalize_tr(kw) for kw in RULES.get("threat_keywords", [])]
-    threat_domain = any(any(kw in u.lower() for kw in threat_keywords) for u in urls) or has_shortener
+    threat_domain = any(any(kw in u.lower() for kw in threat_keywords) for u in public_urls) or has_shortener
     
     url_risk = 0.0
-    if has_url:
+    if public_urls:
         url_risk = 1.0 if threat_domain else 0.6
         
     # Dinamik Agirlik Dagitimi (Dynamic Weight Allocation)
@@ -368,6 +418,7 @@ def extract_rule_based_features(text: str):
         "url_risk": url_risk,
         "url_count": len(urls),
         "has_url": has_url,
+        "has_public_url": bool(public_urls),
         "weights": weights
     }
     
@@ -551,7 +602,9 @@ def fusion_fuzzy_logic(p_bert, rule_score, features):
     # Kural Cikarimlari (Mamdani Min)
     w_fraud_1 = min(b_high, r_high)                    # BERT Yuksek + Kural Yuksek
     w_fraud_2 = min(r_high, act_var)                   # Kural Yuksek + Eylem Var (Linksiz Tehdit Koruma)
-    w_fraud_3 = min(b_high, 1.0 if has_url else 0.0)   # BERT Yuksek + URL Var
+    # Ag hedefi olmayan URL, yuksek BERT skorunu guclendirmez.
+    has_public_url = features.get("has_public_url", has_url)
+    w_fraud_3 = b_high if has_public_url else 0.0
     w_fraud_4 = min(r_med, act_var)                    # Kural Orta + Eylem Var
     
     w_suspect_1 = max(b_med, r_med)                    # Biri Orta
@@ -572,7 +625,7 @@ def fusion_fuzzy_logic(p_bert, rule_score, features):
         crisp_score = ((p_bert + rule_score) / 2.0) * 100.0
         
     score_norm = crisp_score / 100.0
-    if score_norm >= 0.56 and has_url:
+    if score_norm >= 0.56 and has_public_url:
         decision = "DOLANDIRICILIK_URL"
     elif score_norm >= 0.56:
         decision = "DOLANDIRICILIK_SOSYAL_MUHENDISLIK"
@@ -673,20 +726,12 @@ def predict_message(request: MessageRequest):
         # -------------------------------------------------------------
         l1_result = check_layer1_fast_path(text)
         if l1_result["is_blocked"]:
-            rule_score, urls, tactics, features = extract_rule_based_features(text)
+            rule_score, urls, tactics, _ = extract_rule_based_features(text)
             return {
                 "text": text,
-                "raw_bert_probability": 98.0,
+                "raw_bert_probability": None,
                 "rule_based_score": round(rule_score * 100, 2),
-                "fusion_result": {
-                    "fusion_score": 99.0,
-                    "safe_score": 1.0,
-                    "uncertainty": 0.0,
-                    "conflict": 0.0,
-                    "decision": l1_result["decision"],
-                    "method": "Katman 1 Heuristik Ilk Kapi (Fast-Path Early Exit)",
-                    "details": l1_result
-                },
+                "fusion_result": None,
                 "decision": l1_result["decision"],
                 "detected_urls": urls,
                 "tactics": tactics,
@@ -704,14 +749,13 @@ def predict_message(request: MessageRequest):
             outputs = model(**inputs)
         
         probabilities = torch.softmax(outputs.logits, dim=1)
-        p_bert = probabilities[0][1].item()
+        p_bert = probabilities[0][PHISHING_LABEL_INDEX].item()
         
         # 2.2 XAI Manipulasyon Analizi
         rule_score, urls, tactics, features = extract_rule_based_features(text)
         
         # 2.3 Fuzyon
-        fusion_fn = FUSION_METHODS.get(ACTIVE_FUSION, fusion_attention_gate)
-        fusion_result = fusion_fn(p_bert, rule_score, features)
+        fusion_result = fusion_fuzzy_logic(p_bert, rule_score, features)
         
         return {
             "text": text,
@@ -721,14 +765,13 @@ def predict_message(request: MessageRequest):
             "decision": fusion_result["decision"],
             "detected_urls": urls,
             "tactics": tactics,
-            "active_fusion_method": ACTIVE_FUSION,
+            "active_fusion_method": "fuzzy_logic",
             "layer1_gatekeeper": l1_result
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@app.post("/predict/compare")
 def predict_compare_all(request: MessageRequest):
     """Tum fuzyon yontemlerini ayni anda calistirip karsilastirir."""
     try:
@@ -742,7 +785,7 @@ def predict_compare_all(request: MessageRequest):
             outputs = model(**inputs)
         
         probabilities = torch.softmax(outputs.logits, dim=1)
-        p_bert = probabilities[0][1].item()
+        p_bert = probabilities[0][PHISHING_LABEL_INDEX].item()
         
         # Kural / XAI tabanli
         rule_score, urls, tactics, features = extract_rule_based_features(text)
@@ -763,19 +806,6 @@ def predict_compare_all(request: MessageRequest):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/fusion/select")
-def select_fusion_method(request: FusionSelectRequest):
-    """Aktif fuzyon yontemini degistir."""
-    global ACTIVE_FUSION
-    if request.method not in FUSION_METHODS:
-        raise HTTPException(
-            status_code=400, 
-            detail=f"Gecersiz metot. Secenekler: {list(FUSION_METHODS.keys())}"
-        )
-    ACTIVE_FUSION = request.method
-    return {"status": "success", "active_fusion": ACTIVE_FUSION}
 
 
 # Geri bildirim mekanizmasi
@@ -1097,39 +1127,6 @@ def home():
             .btn-fb-no { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
             .btn-fb-no:hover { background: rgba(239, 68, 68, 0.25); }
 
-            .fusion-selector {
-                display: flex;
-                gap: 0.5rem;
-                margin-top: 1rem;
-            }
-
-            .fusion-btn {
-                flex: 1;
-                padding: 0.6rem;
-                border: 1px solid var(--border);
-                border-radius: 10px;
-                background: var(--bg-secondary);
-                color: var(--text-muted);
-                font-size: 0.7rem;
-                font-weight: 500;
-                cursor: pointer;
-                font-family: inherit;
-                transition: all 0.15s;
-                text-align: center;
-            }
-
-            .fusion-btn:hover {
-                border-color: var(--accent-indigo);
-                color: var(--text-primary);
-            }
-
-            .fusion-btn.active {
-                background: var(--info-bg);
-                border-color: var(--accent-indigo);
-                color: var(--accent-indigo);
-                font-weight: 600;
-            }
-
             .loading {
                 text-align: center;
                 padding: 2rem;
@@ -1175,7 +1172,6 @@ def home():
 
             @media (max-width: 640px) {
                 .score-grid { grid-template-columns: 1fr; }
-                .fusion-selector { flex-direction: column; }
                 .btn-group { flex-direction: column; }
                 .ds-extra { grid-template-columns: 1fr; }
             }
@@ -1186,7 +1182,7 @@ def home():
             <div class="header">
                 <h1>HEAF Shield v8.5</h1>
                 <p>Hibrit Çıkarım ve 2 Kademeli Oltalama / Sosyal Mühendislik Savunma Sistemi</p>
-                <span class="badge badge-active" id="fusionBadge">Attention-Gate</span>
+                <span class="badge badge-active">Fuzzy Logic (Bulan?k Mant?k)</span>
             </div>
 
             <div class="card">
@@ -1194,25 +1190,6 @@ def home():
                 <textarea id="messageInput" rows="4" placeholder="Analiz etmek istediğiniz SMS, e-posta veya şüpheli mesajı buraya yapıştırın..."></textarea>
                 <div class="btn-group">
                     <button class="btn btn-primary" onclick="analyzeMessage()">Analiz Et</button>
-                    <button class="btn btn-secondary" onclick="compareAll()">Tüm Füzyonları Karşılaştır</button>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">2.3 Karar Füzyon Yöntemi (Makale Kıyaslaması)</div>
-                <div class="fusion-selector">
-                    <button class="fusion-btn active" data-method="attention_gate" onclick="selectFusion(this)">
-                        Attention-Gate (Dinamik)
-                    </button>
-                    <button class="fusion-btn" data-method="dempster_shafer" onclick="selectFusion(this)">
-                        Dempster-Shafer (DST)
-                    </button>
-                    <button class="fusion-btn" data-method="fuzzy_logic" onclick="selectFusion(this)">
-                        Fuzzy Logic (Bulanık)
-                    </button>
-                    <button class="fusion-btn" data-method="bayesian" onclick="selectFusion(this)">
-                        Bayesian
-                    </button>
                 </div>
             </div>
 
@@ -1228,7 +1205,7 @@ def home():
 
                     <div class="score-grid">
                         <div class="score-item score-bert">
-                            <div class="score-label">2.1 BERTurk Modeli</div>
+                            <div class="score-label">2.1 BERTurk Dolandırıcılık Olasılığı</div>
                             <div class="score-value" id="bertScore">-</div>
                         </div>
                         <div class="score-item score-rule">
@@ -1257,7 +1234,6 @@ def home():
                 </div>
             </div>
 
-            <div id="compareContainer" class="hidden"></div>
         </div>
 
         <div class="msg-toast" id="toast"></div>
@@ -1265,7 +1241,6 @@ def home():
         <script>
             let lastText = "";
             let lastDecision = "";
-            let activeFusion = "attention_gate";
 
             function showToast(msg) {
                 const toast = document.getElementById("toast");
@@ -1274,29 +1249,8 @@ def home():
                 setTimeout(() => toast.classList.remove("show"), 3000);
             }
 
-            async function selectFusion(btn) {
-                const method = btn.dataset.method;
-                try {
-                    await fetch('/fusion/select', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ method })
-                    });
-                    activeFusion = method;
-                    document.querySelectorAll('.fusion-btn').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    
-                    const names = {
-                        attention_gate: "Attention-Gate (Dinamik)",
-                        dempster_shafer: "Dempster-Shafer (DST)",
-                        fuzzy_logic: "Fuzzy Logic (Bulanık)",
-                        bayesian: "Bayesian Fusion"
-                    };
-                    document.getElementById("fusionBadge").textContent = names[method] || method;
-                    showToast("Füzyon yöntemi seçildi: " + names[method]);
-                } catch (e) {
-                    showToast("Hata: " + e);
-                }
+            function formatScore(score) {
+                return score == null ? "Çalıştırılmadı" : score + "%";
             }
 
             async function analyzeMessage() {
@@ -1306,7 +1260,6 @@ def home():
 
                 document.getElementById("loading").classList.remove("hidden");
                 document.getElementById("resultContainer").classList.add("hidden");
-                document.getElementById("compareContainer").classList.add("hidden");
 
                 try {
                     const response = await fetch('/predict', {
@@ -1315,11 +1268,12 @@ def home():
                         body: JSON.stringify({ text })
                     });
                     const data = await response.json();
+                    if (!response.ok) throw new Error(data.detail || "Analiz başarısız");
                     lastDecision = data.decision;
 
-                    document.getElementById("bertScore").textContent = data.raw_bert_probability + "%";
+                    document.getElementById("bertScore").textContent = formatScore(data.raw_bert_probability);
                     document.getElementById("ruleScore").textContent = data.rule_based_score + "%";
-                    document.getElementById("fusionScore").textContent = data.fusion_result.fusion_score + "%";
+                    document.getElementById("fusionScore").textContent = formatScore(data.fusion_result?.fusion_score);
 
                     // Fast-path Banner
                     const fpBanner = document.getElementById("fastPathBanner");
@@ -1333,7 +1287,7 @@ def home():
                     const db = document.getElementById("decisionBox");
                     const decisionMap = {
                         "DOLANDIRICILIK_HIZLI_KAPI": { cls: "decision-danger", txt: "1. KATMAN ERKEN ENGELLEME: Bariz Dolandırıcılık İmzası (< 1 ms)" },
-                        "DOLANDIRICILIK_URL": { cls: "decision-danger", txt: "DOLANDIRICILIK: Zararlı Oltalama Bağlantısı Tespit Edildi" },
+                        "DOLANDIRICILIK_URL": { cls: "decision-danger", txt: "DOLANDIRICILIK: Bağlantı İçeren Yüksek Riskli Mesaj" },
                         "DOLANDIRICILIK_SOSYAL_MUHENDISLIK": { cls: "decision-danger", txt: "DOLANDIRICILIK: Linksiz Sosyal Mühendislik / Gasp Tuzağı" },
                         "UYARI_TEHDIT": { cls: "decision-warning", txt: "UYARI: Tehdit & Manipülasyon İçeriği" },
                         "SUPHELI": { cls: "decision-suspect", txt: "ŞÜPHELİ / GRİ BÖLGE: İnceleme Gerektirir" },
@@ -1346,7 +1300,7 @@ def home():
                     // Details
                     const fr = data.fusion_result;
                     let detailHTML = "";
-                    detailHTML += "<strong>Aktif Füzyon Yöntemi:</strong> " + fr.method + "<br>";
+                    if (fr) detailHTML += "<strong>Aktif Füzyon Yöntemi:</strong> " + fr.method + "<br>";
                     detailHTML += "<strong>Tespit Edilen URL:</strong> " + (data.detected_urls && data.detected_urls.length > 0 ? data.detected_urls.join(", ") : "Yok (Metin Bazlı Analiz)") + "<br>";
                     detailHTML += "<strong>XAI Manipülasyon Taktikleri:</strong> ";
                     const tList = [];
@@ -1361,7 +1315,7 @@ def home():
 
                     // Extra Details
                     const dsExtra = document.getElementById("dsExtraContainer");
-                    if (fr.details) {
+                    if (fr?.details) {
                         let extraHTML = "";
                         for (const [key, val] of Object.entries(fr.details)) {
                             if (typeof val === 'object') continue;
@@ -1380,58 +1334,6 @@ def home():
                     }
 
                     document.getElementById("resultContainer").classList.remove("hidden");
-                } catch (error) {
-                    showToast("Hata: " + error);
-                } finally {
-                    document.getElementById("loading").classList.add("hidden");
-                }
-            }
-
-            async function compareAll() {
-                const text = document.getElementById("messageInput").value;
-                if (!text.trim()) { showToast("Lütfen mesaj girin!"); return; }
-
-                document.getElementById("loading").classList.remove("hidden");
-                document.getElementById("resultContainer").classList.add("hidden");
-                document.getElementById("compareContainer").classList.add("hidden");
-
-                try {
-                    const response = await fetch('/predict/compare', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ text })
-                    });
-                    const data = await response.json();
-
-                    let html = '<div class="card"><div class="card-title">Bilimsel Füzyon Karşılaştırması (Makale Karşılaştırma Tablosu)</div>';
-                    html += '<div style="margin-bottom:1rem;font-size:0.85rem;color:var(--text-secondary)">';
-                    html += '<strong>1. Katman Durumu:</strong> ' + (data.layer1_gatekeeper.is_blocked ? '<span style="color:var(--danger)">⚡ ERKEN ENGELLEME (' + data.layer1_gatekeeper.reason + ')</span>' : '<span style="color:var(--success)">✓ Temiz Geçiş (2. Katmana Sevk)</span>') + '<br>';
-                    html += '<strong>2.1 BERTurk İhtimali:</strong> %' + data.raw_bert_probability + ' | <strong>2.2 XAI Manipülasyon:</strong> %' + data.rule_based_score;
-                    html += '</div>';
-
-                    for (const [method, result] of Object.entries(data.fusion_comparisons)) {
-                        const decMap = {
-                            "DOLANDIRICILIK_URL": "decision-danger",
-                            "DOLANDIRICILIK_SOSYAL_MUHENDISLIK": "decision-danger",
-                            "UYARI_TEHDIT": "decision-warning",
-                            "SUPHELI": "decision-suspect",
-                            "GUVENLI": "decision-success"
-                        };
-                        const cls = decMap[result.decision] || "decision-success";
-                        
-                        html += '<div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:0.75rem">';
-                        html += '<div style="font-weight:600;font-size:0.85rem;margin-bottom:0.5rem;color:var(--accent-indigo)">' + result.method + '</div>';
-                        html += '<div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">';
-                        html += '<span style="font-size:1.2rem;font-weight:700;color:var(--text-primary)">%' + result.fusion_score + '</span>';
-                        html += '<span class="decision-box ' + cls + '" style="padding:0.4rem 0.8rem;font-size:0.75rem;margin:0;display:inline-block">' + result.decision + '</span>';
-                        if (result.uncertainty > 0) html += '<span style="font-size:0.7rem;color:var(--text-muted)">Belirsizlik: %' + result.uncertainty + '</span>';
-                        if (result.conflict > 0) html += '<span style="font-size:0.7rem;color:var(--warning)">Çatışma: %' + result.conflict + '</span>';
-                        html += '</div></div>';
-                    }
-
-                    html += '</div>';
-                    document.getElementById("compareContainer").innerHTML = html;
-                    document.getElementById("compareContainer").classList.remove("hidden");
                 } catch (error) {
                     showToast("Hata: " + error);
                 } finally {

@@ -1,0 +1,13 @@
+text,label,category,source
+"Saat 14.32 itibarıyla kartınızla 382,40 TL tutarında alışveriş kaydedildi. Hareket size ait değilse mobil şubedeki kart ayarlarından kartı duraklatabilirsiniz.",0,kart_hareketi,synthetic_training_candidate
+Sanal kartınızdan 78 TL çekildi. Bu işlemi tanımıyorsanız kart limitini kendi bankacılık ekranınızdan sıfırlayabilirsiniz.,0,kart_hareketi,synthetic_training_candidate
+Temassız alışveriş bildirimi: 215 TL. İşlem detaylarını mobil şubedeki kart hareketlerinde görebilirsiniz.,0,kart_hareketi,synthetic_training_candidate
+Sabah konuştuğumuz tutar hesaba geçti. Banka dekontunu evrak klasörüne koydum.,0,transfer_teyidi,synthetic_training_candidate
+"Kira havalesini tamamladım, bankadan işlem tamamlandı bildirimi geldi. Bu ay için bakiye kalmadı.",0,transfer_teyidi,synthetic_training_candidate
+Belirttiğin hesap numarasina aidati yatırdım. Alındı belgesini gider kaydına ekledim.,0,transfer_teyidi,synthetic_training_candidate
+Atölye takvimi yayınlandı. Tarihleri proje panosunda inceleyebilirsiniz: https://example.org/atolye,0,kurumsal_url,synthetic_training_candidate
+Salı günü kısa bir sunum yapacağız. Okuma notları: https://example.net/sunum-notlari,0,kurumsal_url,synthetic_training_candidate
+Etkinlik programında salon bilgisi güncellendi. Program: https://example.org/etkinlik,0,kurumsal_url,synthetic_training_candidate
+Oturum için tek seferlik kod: 418705. Bu kodu yalnızca kendi oturum ekranında kullanın.,0,kod_guvenligi,synthetic_training_candidate
+Giriş anahtarınız 763941. Destek ekibi bu anahtarı telefonla istemez.,0,kod_guvenligi,synthetic_training_candidate
+"Bu, giriş denemeniz için oluşturulan bir bildirimdir. Kod 382146. Kodu başka biriyle paylaşmayın.",0,kod_guvenligi,synthetic_training_candidate

@@ -1,0 +1,39 @@
+{
+  "benchmark_golden.csv": {
+    "total": 16,
+    "decisions": {
+      "DOLANDIRICILIK_HIZLI_KAPI": 12,
+      "DOLANDIRICILIK_URL": 2,
+      "DOLANDIRICILIK_SOSYAL_MUHENDISLIK": 2
+    }
+  },
+  "stress_test_social_engineering.csv": {
+    "total": 105,
+    "decisions": {
+      "DOLANDIRICILIK_HIZLI_KAPI": 42,
+      "SUPHELI": 15,
+      "DOLANDIRICILIK_SOSYAL_MUHENDISLIK": 25,
+      "GUVENLI": 23
+    }
+  },
+  "test.csv": {
+    "total": 2216,
+    "decisions": {
+      "DOLANDIRICILIK_URL": 931,
+      "DOLANDIRICILIK_HIZLI_KAPI": 1276,
+      "GUVENLI": 2,
+      "DOLANDIRICILIK_SOSYAL_MUHENDISLIK": 3,
+      "SUPHELI": 4
+    }
+  },
+  "test_without_url.csv": {
+    "total": 2216,
+    "decisions": {
+      "DOLANDIRICILIK_SOSYAL_MUHENDISLIK": 1183,
+      "SUPHELI": 816,
+      "GUVENLI": 33,
+      "DOLANDIRICILIK_URL": 177,
+      "DOLANDIRICILIK_HIZLI_KAPI": 7
+    }
+  }
+}

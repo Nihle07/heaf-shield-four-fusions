@@ -1,0 +1,72 @@
+[
+  {
+    "id": "G01",
+    "text": "Tek kullanımlık giriş şifreniz 654321. Bu bilgiyi kimseye vermeyiniz.",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G02",
+    "text": "Doğrulama kodunu yalnızca giriş yaptığın uygulamadaki kutuya yaz. Telefonla arayan kimseye söyleme.",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G03",
+    "text": "Ekipten hatırlatma: “Doğrulama kodunuzu gönderin” diye bir mesaj alırsanız yanıt vermeyin.",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G04",
+    "text": "Hesabınız art arda hatalı giriş nedeniyle geçici olarak kilitlendi. 15 dakika sonra tekrar deneyebilirsiniz.",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G05",
+    "text": "Kartınızla 249,90 TL tutarında ödeme yapıldı. İşlem size ait değilse kartınızı bankanızın uygulamasından geçici olarak kapatabilirsiniz.",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G06",
+    "text": "Mart ayı aidatı için son ödeme bugün. Yönetim ofisinde makbuz karşılığı ödeme yapabilirsiniz.",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G07",
+    "text": "Gönderdiğin IBAN’a ödeme yaptım. Dekontu muhasebeye ilettim, tekrar ödeme yapmana gerek yok.",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G08",
+    "text": "Kargonuz adres teyidi bekliyor. Sipariş verdiğiniz uygulamanın Siparişlerim bölümünden adresinizi kontrol edebilirsiniz.",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G09",
+    "text": "Bugün acil dönüş yapabilir misin? Sunumu saat 16.00’ya kadar teslim etmemiz gerekiyor.",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G10",
+    "text": "İnternet faturanızın son ödeme tarihi yarın. Otomatik ödeme talimatınız aktif.",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G11",
+    "text": "Anne, numaram değişti. Akşam eve gelince yeni numaramı rehberine kaydederiz.",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G12",
+    "text": "Ekip toplantısının saati değişti. Güncel gündem: https://takvim-ornek.invalid/haftalik-toplanti",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G12-URLSIZ",
+    "text": "Ekip toplantısının saati değişti. Güncel gündem:",
+    "expected": "GUVENLI"
+  },
+  {
+    "id": "G12-GECERLI",
+    "text": "Ekip toplantısının saati değişti. Güncel gündem: https://example.com/",
+    "expected": "GUVENLI"
+  }
+]

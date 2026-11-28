@@ -1,0 +1,286 @@
+[
+  {
+    "id": "G01",
+    "expected": "GUVENLI",
+    "decision": "GUVENLI",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 0.66,
+    "rules": 0.0,
+    "fuzzy": 15.0,
+    "urls": [],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": false,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": false
+    }
+  },
+  {
+    "id": "G02",
+    "expected": "GUVENLI",
+    "decision": "DOLANDIRICILIK_HIZLI_KAPI",
+    "blocked": true,
+    "signature": "IMZA_C_SIFRE_INTIHALI",
+    "reason": "Dogrudan SMS Onay Kodu, Dogrulama Kodu veya Bankacilik Sifresi Talebi",
+    "bert": null,
+    "rules": 16.67,
+    "fuzzy": null,
+    "urls": [],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": false,
+      "korku_tehdit": true,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": false
+    }
+  },
+  {
+    "id": "G03",
+    "expected": "GUVENLI",
+    "decision": "DOLANDIRICILIK_HIZLI_KAPI",
+    "blocked": true,
+    "signature": "IMZA_C_SIFRE_INTIHALI",
+    "reason": "Dogrudan SMS Onay Kodu, Dogrulama Kodu veya Bankacilik Sifresi Talebi",
+    "bert": null,
+    "rules": 60.0,
+    "fuzzy": null,
+    "urls": [],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": false,
+      "korku_tehdit": true,
+      "eylem_iban_sifre_talebi": true,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": false
+    }
+  },
+  {
+    "id": "G04",
+    "expected": "GUVENLI",
+    "decision": "GUVENLI",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 0.65,
+    "rules": 0.0,
+    "fuzzy": 15.0,
+    "urls": [],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": false,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": false
+    }
+  },
+  {
+    "id": "G05",
+    "expected": "GUVENLI",
+    "decision": "DOLANDIRICILIK_SOSYAL_MUHENDISLIK",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 99.9,
+    "rules": 25.0,
+    "fuzzy": 62.45,
+    "urls": [],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": true,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": false
+    }
+  },
+  {
+    "id": "G06",
+    "expected": "GUVENLI",
+    "decision": "GUVENLI",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 0.3,
+    "rules": 0.0,
+    "fuzzy": 15.0,
+    "urls": [],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": false,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": false
+    }
+  },
+  {
+    "id": "G07",
+    "expected": "GUVENLI",
+    "decision": "DOLANDIRICILIK_SOSYAL_MUHENDISLIK",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 99.8,
+    "rules": 30.0,
+    "fuzzy": 67.5,
+    "urls": [],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": false,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": true,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": false
+    }
+  },
+  {
+    "id": "G08",
+    "expected": "GUVENLI",
+    "decision": "GUVENLI",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 0.36,
+    "rules": 25.0,
+    "fuzzy": 15.0,
+    "urls": [],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": true,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": false
+    }
+  },
+  {
+    "id": "G09",
+    "expected": "GUVENLI",
+    "decision": "GUVENLI",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 0.29,
+    "rules": 13.33,
+    "fuzzy": 15.0,
+    "urls": [],
+    "tactics": {
+      "acil_baski": true,
+      "otorite_taklidi": false,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": false
+    }
+  },
+  {
+    "id": "G10",
+    "expected": "GUVENLI",
+    "decision": "GUVENLI",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 0.42,
+    "rules": 0.0,
+    "fuzzy": 15.0,
+    "urls": [],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": false,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": false
+    }
+  },
+  {
+    "id": "G11",
+    "expected": "GUVENLI",
+    "decision": "GUVENLI",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 0.77,
+    "rules": 0.0,
+    "fuzzy": 15.0,
+    "urls": [],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": false,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": false
+    }
+  },
+  {
+    "id": "G12",
+    "expected": "GUVENLI",
+    "decision": "DOLANDIRICILIK_URL",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 99.97,
+    "rules": 12.0,
+    "fuzzy": 88.0,
+    "urls": [
+      "https://takvim-ornek.invalid/haftalik-toplanti"
+    ],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": false,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": true
+    }
+  },
+  {
+    "id": "G12-URLSIZ",
+    "expected": "GUVENLI",
+    "decision": "GUVENLI",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 1.42,
+    "rules": 0.0,
+    "fuzzy": 15.0,
+    "urls": [],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": false,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": true
+    }
+  },
+  {
+    "id": "G12-GECERLI",
+    "expected": "GUVENLI",
+    "decision": "GUVENLI",
+    "blocked": false,
+    "signature": "TEMIZ_GECIS",
+    "reason": "Katman 1 Bariz Imza Eslesmedi (2. Katmana Sevk Edildi)",
+    "bert": 1.59,
+    "rules": 12.0,
+    "fuzzy": 15.0,
+    "urls": [
+      "https://example.com/"
+    ],
+    "tactics": {
+      "acil_baski": false,
+      "otorite_taklidi": false,
+      "korku_tehdit": false,
+      "eylem_iban_sifre_talebi": false,
+      "tehdit_istihbarat_domain": false,
+      "masum_baglam": true
+    }
+  }
+]

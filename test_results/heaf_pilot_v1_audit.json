@@ -1,0 +1,80 @@
+{
+  "original_sha256": "d1d88d666684738922d8a87c6d91af8a9f1d68c10bd8bba6395e686b2b8a0428",
+  "baseline_by_class": {
+    "0": 4533,
+    "1": 6850
+  },
+  "existing_context_candidates": {
+    "0|kod_guvenligi|tr_legitimate.csv": 2,
+    "0|kurumsal_url|tr_legitimate.csv": 1914,
+    "1|kart_hareketi|synthetic_sms": 20,
+    "1|kart_hareketi|tr_phishing.csv": 48,
+    "1|kod_guvenligi|synthetic_sms": 20,
+    "1|kod_guvenligi|tr_phishing.csv": 64,
+    "1|kurumsal_url|tr_phishing.csv": 1624,
+    "1|transfer_teyidi|synthetic_sms": 20,
+    "1|transfer_teyidi|tr_phishing.csv": 3
+  },
+  "added_by_class_category_source": {
+    "0|kart_hareketi|new_authored_synthetic": 6,
+    "0|kart_hareketi|previous_pilot": 3,
+    "0|kod_guvenligi|new_authored_synthetic": 6,
+    "0|kod_guvenligi|previous_pilot": 3,
+    "0|kurumsal_url|new_authored_synthetic": 6,
+    "0|kurumsal_url|previous_pilot": 3,
+    "0|transfer_teyidi|new_authored_synthetic": 6,
+    "0|transfer_teyidi|previous_pilot": 3
+  },
+  "excluded_additions": {},
+  "splits": {
+    "validation": {
+      "retained": {
+        "1": 2216,
+        "0": 1444
+      },
+      "removed_by_label_and_reason": {
+        "0:near_template": 1
+      }
+    },
+    "test": {
+      "retained": {
+        "1": 2216,
+        "0": 1438
+      },
+      "removed_by_label_and_reason": {
+        "0:near_template": 7
+      }
+    },
+    "stress": {
+      "retained": {
+        "1": 105,
+        "0": 45
+      },
+      "removed_by_label_and_reason": {
+        "0:normalized_exact": 5
+      }
+    },
+    "golden": {
+      "retained": {
+        "0": 7,
+        "1": 15
+      },
+      "removed_by_label_and_reason": {
+        "0:normalized_exact": 5,
+        "1:normalized_exact": 1
+      }
+    }
+  },
+  "previous_false_alarms": [
+    "G05",
+    "G07",
+    "G12"
+  ],
+  "notes": "Context candidates are heuristic, not semantic ground truth. Original train positives are kept in each arm. Unreviewed SMS and held-out source rows are excluded from additions. The filtered repository test split is shared by both arms; previously inspected cases are not a new blind holdout.",
+  "manual_context_findings": {
+    "card": "Broad candidates were statements, installments or card payment options, not completed purchase notifications.",
+    "transfer": "Broad candidates were due dates or reminders to complete payment, not completed transfer confirmations.",
+    "otp": "Two remaining matches included an automated footer and a registration confirmation code, not diverse sign-in OTP notifications.",
+    "url": "Institutional project updates, meeting schedules and academic notices are present; short agenda and archive messages are less represented in inspected examples."
+  }
+}

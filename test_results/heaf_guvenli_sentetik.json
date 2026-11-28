@@ -1,0 +1,98 @@
+[
+  [
+    "kart_hareketi",
+    "Kart hareketi bilgisi: metro geçiş ücreti bekleyen işlemlere eklendi. Kesinleşen tutarı harcama geçmişinizde görebilirsiniz."
+  ],
+  [
+    "kart_hareketi",
+    "Market alışverişinizin bir kısmı iade edildi. İade, kart ekstrenizde ayrı satır olarak yer alacak."
+  ],
+  [
+    "kart_hareketi",
+    "Yurt dışı kart harcamanız provizyonda. Tutar, işlem bankaca kesinleştirildiğinde değişebilir."
+  ],
+  [
+    "kart_hareketi",
+    "Abonelik sağlayıcınız kartınızdan aylık üyelik ücretini aldı. Kartınızın bildirim ayarları mobil şubeden yönetilebilir."
+  ],
+  [
+    "kart_hareketi",
+    "Gece açık kalan sanal kartta bir harcama görünüyor. Kartın açık olup olmadığını kendi hesabımdan kontrol edeceğim."
+  ],
+  [
+    "kart_hareketi",
+    "Temassız otopark ödemesi kart hareketlerinde iki kez görünebilir. Bekleyen kayıt gün sonunda sistemden düşecektir."
+  ],
+  [
+    "transfer_teyidi",
+    "Dünkü EFT bankada beklemedeydi. Şimdi durum tamamlandı görünüyor ve dekont dosyamızda."
+  ],
+  [
+    "transfer_teyidi",
+    "Ortak harcamadan bana düşen payı hesabına geçtim. Banka açıklamasına etkinlik gideri yazdım."
+  ],
+  [
+    "transfer_teyidi",
+    "Fatura bedeli alıcı hesabına ulaştı. Cari kayıt kapandı ve ödeme belgesi muhasebede arşivlendi."
+  ],
+  [
+    "transfer_teyidi",
+    "Yanlış hesaba giden ödemenin iadesi tamamlandı. Hesap hareketlerinde alacak olarak görüyorum."
+  ],
+  [
+    "transfer_teyidi",
+    "Bankanın toplu ödeme kaydı sonuçlandı. Havale makbuzları indirilip proje klasörüne kondu."
+  ],
+  [
+    "transfer_teyidi",
+    "İade masrafını dün göndermiştim. Hesap tablosunda kalan borç sıfır olarak işlendi."
+  ],
+  [
+    "kod_guvenligi",
+    "Oturum açma isteğinize ait geçici anahtar 618402. Bu anahtarın süresi beş dakikadır."
+  ],
+  [
+    "kod_guvenligi",
+    "Kod 127930 yalnızca az önce başlattığınız cihaz eşleştirmesi içindir. Eşleştirme ekranından çıkınca geçerliliği sona erer."
+  ],
+  [
+    "kod_guvenligi",
+    "Güvenlik hatırlatması: Destek görüşmelerinde oturum anahtarı sorulmaz. Kodu isteyen bir mesajı yanıtsız bırakın."
+  ],
+  [
+    "kod_guvenligi",
+    "Bu sabah doğrulama kodu gelen kişiler kendi giriş işlemlerine devam edebilir. Bizimle kod paylaşmaları gerekmiyor."
+  ],
+  [
+    "kod_guvenligi",
+    "Parola değişimi için oluşturduğunuz tek seferlik kodun süresi doldu. Yeni kod ancak sizin başlatacağınız işlemle oluşturulur."
+  ],
+  [
+    "kod_guvenligi",
+    "Telefon kurulum ekranında oturumunuzu onaylamanız bekleniyor. Kurulum mesajındaki kodu yalnızca o ekranda kullanın."
+  ],
+  [
+    "kurumsal_url",
+    "Ders için okuma listesi güncellendi. Kaynakların kalıcı arşiv adresi https://example.org/okuma-listesi"
+  ],
+  [
+    "kurumsal_url",
+    "Öğleden sonraki oturum çevrim içi olacak. Konuşmacıların sırası ve oturum başlıkları https://example.net/oturumlar sayfasında."
+  ],
+  [
+    "kurumsal_url",
+    "Topluluk bülteninde bu haftanın etkinlik fotoğrafları yayımlandı. Arşiv: https://example.org/bulten"
+  ],
+  [
+    "kurumsal_url",
+    "Kütüphane cumartesi erken kapanacak. Açılış saatlerinin güncel çizelgesi https://example.net/saatler adresinde."
+  ],
+  [
+    "kurumsal_url",
+    "Sergi salonu değişti. Yeni salonun kat planı https://example.org/ziyaret sayfasına eklendi."
+  ],
+  [
+    "kurumsal_url",
+    "Dünkü araştırma seminerinin kaydı ve slaytları arşive taşındı. https://example.net/seminer-arsivi"
+  ]
+]
